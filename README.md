@@ -93,23 +93,3 @@ copy .env.example .env
 npm run dev
 ```
 
-Run frontend tests and production build:
-```powershell
-cd frontend
-npm test
-npm run build
-```
-
----
-
-## Production Notes
-
-- Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, and explicit `DJANGO_ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` in the backend environment.
-- Set `VITE_API_BASE_URL` to your deployed backend URL when building the frontend.
-- Security checks are tracked in [SECURITY_TESTING_CHECKLIST.md](SECURITY_TESTING_CHECKLIST.md).
-
-## Deliverables
-
-- **GitHub Repository:** https://github.com/aakash-halepoto/weather-aware-truck-routing
-- **Hosted Application:** `<link-to-live-app>`
-- **Walkthrough Video (5–10 min Loom):** `<link-to-loom>`
