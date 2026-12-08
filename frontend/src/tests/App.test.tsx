@@ -111,7 +111,7 @@ const MOCK_RESPONSE: AnalyzeRoutesResponse = {
 describe("Spotter Dispatch Weather-Aware Truck Routing", () => {
   it("shows custom validation messages when submitting empty inputs", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Calculate 3 routes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calculate Routes" }));
 
     expect(screen.getByText("Please enter an origin city and state.")).toBeInTheDocument();
     expect(screen.getByText("Please enter a destination city and state.")).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("Spotter Dispatch Weather-Aware Truck Routing", () => {
     fireEvent.change(screen.getByLabelText("Destination"), { target: { value: "Omaha, NE" } });
     fireEvent.change(screen.getByLabelText("Load weight (lb)"), { target: { value: "38500" } });
     fireEvent.click(screen.getByRole("button", { name: "10 mi" }));
-    fireEvent.click(screen.getByRole("button", { name: "Calculate 3 routes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calculate Routes" }));
 
     await waitFor(() => {
       expect(screen.getAllByText("Route 2 (I-80)").length).toBeGreaterThan(0);

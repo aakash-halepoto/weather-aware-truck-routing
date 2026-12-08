@@ -192,7 +192,7 @@ export function TripForm({ loading, onSubmit, onMetaChange }: TripFormProps) {
 
       <button type="submit" className="cta-btn" disabled={loading}>
         <Route size={16} />
-        <span>{loading ? "Calculating 3 routes..." : "Calculate 3 routes"}</span>
+        <span>{loading ? "Calculating Routes..." : "Calculate Routes"}</span>
       </button>
     </form>
   );

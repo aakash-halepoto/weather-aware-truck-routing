@@ -18,6 +18,29 @@ interface PhotonFeature {
   };
 }
 
+const MAJOR_FREIGHT_CITIES = [
+  "Atlanta, Georgia", "Austin, Texas", "Baltimore, Maryland", "Baton Rouge, Louisiana",
+  "Billings, Montana", "Birmingham, Alabama", "Boise, Idaho", "Boston, Massachusetts",
+  "Buffalo, New York", "Charlotte, North Carolina", "Cheyenne, Wyoming", "Chicago, Illinois",
+  "Cincinnati, Ohio", "Cleveland, Ohio", "Columbus, Ohio", "Dallas, Texas",
+  "Denver, Colorado", "Des Moines, Iowa", "Detroit, Michigan", "El Paso, Texas",
+  "Fargo, North Dakota", "Fort Worth, Texas", "Fresno, California", "Grand Rapids, Michigan",
+  "Green Bay, Wisconsin", "Houston, Texas", "Indianapolis, Indiana", "Jacksonville, Florida",
+  "Kansas City, Missouri", "Knoxville, Tennessee", "Laredo, Texas", "Las Vegas, Nevada",
+  "Little Rock, Arkansas", "Los Angeles, California", "Louisville, Kentucky", "Lubbock, Texas",
+  "Madison, Wisconsin", "Memphis, Tennessee", "Miami, Florida", "Milwaukee, Wisconsin",
+  "Minneapolis, Minnesota", "Nashville, Tennessee", "New Orleans, Louisiana", "New York, New York",
+  "Newark, New Jersey", "Oakland, California", "Oklahoma City, Oklahoma", "Omaha, Nebraska",
+  "Orlando, Florida", "Philadelphia, Pennsylvania", "Phoenix, Arizona", "Pittsburgh, Pennsylvania",
+  "Portland, Oregon", "Raleigh, North Carolina", "Reno, Nevada", "Richmond, Virginia",
+  "Sacramento, California", "Salt Lake City, Utah", "San Antonio, Texas", "San Diego, California",
+  "San Francisco, California", "Savannah, Georgia", "Seattle, Washington", "Shreveport, Louisiana",
+  "Sioux Falls, South Dakota", "Spokane, Washington", "St. Louis, Missouri", "Tampa, Florida",
+  "Toledo, Ohio", "Tucson, Arizona", "Tulsa, Oklahoma", "Wichita, Kansas",
+];
+
+const QUERY_CACHE = new Map<string, string[]>();
+
 function formatSuggestion(feat: PhotonFeature): string {
   const { name, city, state, countrycode } = feat.properties;
   const primary = name || city || "";
@@ -25,6 +48,11 @@ function formatSuggestion(feat: PhotonFeature): string {
   if (state && state !== primary) parts.push(state);
   if (countrycode && countrycode !== "US") parts.push(countrycode);
   return parts.filter(Boolean).join(", ");
+}
+
+function localMatches(query: string): string[] {
+  const q = query.toLowerCase();
+  return MAJOR_FREIGHT_CITIES.filter((c) => c.toLowerCase().includes(q)).slice(0, 5);
 }
 
 export function LocationInput({
@@ -57,6 +85,18 @@ export function LocationInput({
       return;
     }
 
+    const instant = localMatches(query);
+    const cached = QUERY_CACHE.get(query.toLowerCase());
+    if (cached) {
+      setSuggestions(cached);
+      setActiveIndex(-1);
+      return;
+    }
+    if (instant.length) {
+      setSuggestions(instant);
+      setActiveIndex(-1);
+    }
+
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
@@ -66,15 +106,15 @@ export function LocationInput({
         );
         if (!resp.ok) return;
         const data = (await resp.json()) as { features?: PhotonFeature[] };
-        const labels = Array.from(
-          new Set((data.features ?? []).map(formatSuggestion).filter(Boolean)),
-        ).slice(0, 5);
-        setSuggestions(labels);
+        const remote = (data.features ?? []).map(formatSuggestion).filter(Boolean);
+        const merged = Array.from(new Set([...instant, ...remote])).slice(0, 5);
+        QUERY_CACHE.set(query.toLowerCase(), merged);
+        setSuggestions(merged);
         setActiveIndex(-1);
       } catch {
         // Ignore aborted or offline autocomplete requests
       }
-    }, 250);
+    }, 150);
 
     return () => {
       window.clearTimeout(timer);
