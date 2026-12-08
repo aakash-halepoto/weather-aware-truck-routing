@@ -98,7 +98,5 @@ npm run dev
 
 ## Deliverables
 
-- **GitHub Repository:** https://github.com/aakash-halepoto/weather-aware-truck-routing
 - **Hosted Application:** https://weather-aware-truck-routing-eight-xi.vercel.app
-- **Backend API:** https://backend-production-1d911a3b.up.railway.app/api/health/
-- **Walkthrough Video (5–10 min Loom):** `<link-to-loom>`
+
