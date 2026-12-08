@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Checkpoint, HeatmapFrame, HeatmapPoint, RiskLevel, RouteOption } from "../types/route";
@@ -384,6 +384,7 @@ export function RouteMap({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [webglError, setWebglError] = useState<string | null>(null);
   const latestDataRef = useRef({ routes, selectedRouteId, heatmapFrame, heatmapLayer });
   latestDataRef.current = { routes, selectedRouteId, heatmapFrame, heatmapLayer };
 
@@ -436,13 +437,26 @@ export function RouteMap({
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: THEME_STYLES[mapTheme],
-      center: [-95.5, 41.2],
-      zoom: 4.5,
-      pitch: is3D ? 45 : 0,
-    });
+    const probe = document.createElement("canvas");
+    const hasWebGL = Boolean(probe.getContext("webgl2") || probe.getContext("webgl"));
+    if (!hasWebGL) {
+      setWebglError("WebGL is disabled in this browser. Enable Hardware Acceleration in browser settings to view the interactive map.");
+      return;
+    }
+
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: THEME_STYLES[mapTheme],
+        center: [-95.5, 41.2],
+        zoom: 4.5,
+        pitch: is3D ? 45 : 0,
+      });
+    } catch {
+      setWebglError("Unable to initialize WebGL map in this browser.");
+      return;
+    }
     map.addControl(new maplibregl.NavigationControl(), "top-left");
 
     map.on("style.load", () => {
@@ -528,6 +542,14 @@ export function RouteMap({
       .setDOMContent(buildPopupNode(focusedCheckpoint, activeRoute?.name ?? "Route"))
       .addTo(map);
   }, [focusedCheckpoint, routes, selectedRouteId]);
+
+  if (webglError) {
+    return (
+      <div className="map-container" style={{ display: "grid", placeItems: "center", padding: 24, textAlign: "center" }}>
+        <div className="error-banner" style={{ maxWidth: 440 }}>{webglError}</div>
+      </div>
+    );
+  }
 
   return <div ref={containerRef} className="map-container" />;
 }
