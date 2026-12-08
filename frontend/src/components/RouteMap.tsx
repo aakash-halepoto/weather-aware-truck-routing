@@ -187,22 +187,9 @@ function buildDispatchStyle(p: StylePalette): maplibregl.StyleSpecification {
           ["literal", ["lodging", "fuel", "restaurant", "fast_food", "parking", "hospital", "cafe"]],
         ],
         layout: {
-          "icon-image": [
-            "match",
-            ["get", "class"],
-            "lodging", "poi-lodging",
-            "fuel", "poi-fuel",
-            "parking", "poi-parking",
-            "hospital", "poi-hospital",
-            "poi-food",
-          ],
-          "icon-size": 0.9,
-          "icon-allow-overlap": true,
           "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]],
           "text-font": ["Noto Sans Regular"],
           "text-size": 11,
-          "text-offset": [0, 1.0],
-          "text-anchor": "top",
           "text-max-width": 10,
           "text-optional": true,
         },
@@ -283,34 +270,7 @@ function buildPopupNode(cp: Checkpoint, routeName: string): HTMLElement {
   return wrap;
 }
 
-const POI_EMOJIS: Record<string, string> = {
-  "poi-lodging": "🏨",
-  "poi-fuel": "⛽",
-  "poi-parking": "🅿️",
-  "poi-hospital": "🏥",
-  "poi-food": "🍽️",
-};
-
-function registerPoiEmojiIcons(map: maplibregl.Map) {
-  const size = 36;
-  for (const [id, emoji] of Object.entries(POI_EMOJIS)) {
-    if (map.hasImage(id)) continue;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) continue;
-    ctx.font = '24px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(emoji, size / 2, size / 2 + 2);
-    const imgData = ctx.getImageData(0, 0, size, size);
-    map.addImage(id, { width: size, height: size, data: imgData.data }, { pixelRatio: 2 });
-  }
-}
-
 function ensureCustomLayers(map: maplibregl.Map) {
-  registerPoiEmojiIcons(map);
   if (!map.getSource("heatmap-src")) {
     map.addSource("heatmap-src", {
       type: "geojson",
